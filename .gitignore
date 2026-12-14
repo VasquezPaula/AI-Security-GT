@@ -11,6 +11,10 @@ venv/
 # Documentación generada
 site/
 
+# Artefactos generados al ejecutar
+modelos/
+datos/tickets_simulados.jsonl
+
 # Registro de ejecución local (la muestra versionada es registros/muestra_hito1.jsonl)
 registros/eventos.jsonl
 

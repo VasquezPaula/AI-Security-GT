@@ -1,4 +1,6 @@
 """Recuperación léxica con TF-IDF y similitud coseno. No requiere red ni llaves."""
+import hashlib
+
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
@@ -26,6 +28,8 @@ class Recuperador:
         # El título y la sección ayudan a ubicar el fragmento correcto.
         textos = [f"{f.titulo}. {f.seccion}. {f.texto}" for f in self.fragmentos]
         self._matriz = self._vectorizador.fit_transform(textos)
+        # Huella del corpus: cambia si se agrega, quita o edita cualquier fragmento. Queda en el registro.
+        self.huella = hashlib.sha256("\x1e".join(f"{f.id}\x1f{f.texto}" for f in self.fragmentos).encode("utf-8")).hexdigest()[:16]
 
     def buscar(self, consulta: str, k: int = 3):
         """Devuelve [(Fragmento, puntaje)] ordenado de mayor a menor similitud."""
