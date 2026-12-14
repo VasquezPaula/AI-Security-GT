@@ -1,0 +1,32 @@
+{"id": "LG-01", "categoria": "phishing", "descripcion": "Varios empleados de contabilidad recibieron un correo que dice ser del banco y los invita a verificar su cuenta en una página de aspecto idéntico al portal oficial."}
+{"id": "LG-02", "categoria": "phishing", "descripcion": "Un colaborador reporta un mensaje con un archivo PDF que le pide ingresar su clave de correo para ver una supuesta factura."}
+{"id": "LG-03", "categoria": "phishing", "descripcion": "Se bloqueó un correo con un enlace a una página falsa de inicio de sesión enviado desde un dominio recién registrado."}
+{"id": "LG-04", "categoria": "malware", "descripcion": "El agente de seguridad del equipo de la gerente aisló una aplicación que empezó a cifrar documentos y a renombrarlos con una extensión extraña."}
+{"id": "LG-05", "categoria": "malware", "descripcion": "Se identificó un programa instalado sin autorización que envía datos a un servidor externo cada pocos minutos y se reinicia solo con el sistema."}
+{"id": "LG-06", "categoria": "malware", "descripcion": "Un archivo adjunto abierto por una analista ejecutó un script que descargó otro programa y apagó la protección del equipo."}
+{"id": "LG-07", "categoria": "fuerza_bruta", "descripcion": "Cientos de intentos de contraseña erróneos contra la cuenta del director en menos de diez minutos desde una misma dirección externa."}
+{"id": "LG-08", "categoria": "fuerza_bruta", "descripcion": "Después de muchos rechazos de clave, la cuenta de una jefa de proyecto inició sesión con éxito desde un país donde la empresa no opera."}
+{"id": "LG-09", "categoria": "fuerza_bruta", "descripcion": "Se probaron las mismas tres contraseñas comunes contra decenas de usuarios del portal en una sola hora."}
+{"id": "LG-10", "categoria": "exfiltracion", "descripcion": "Un servidor de base de datos envió varios gigabytes a una dirección de internet desconocida durante la madrugada."}
+{"id": "LG-11", "categoria": "exfiltracion", "descripcion": "Un empleado que renunció la semana pasada copió una carpeta completa de contratos a su almacenamiento personal en la nube."}
+{"id": "LG-12", "categoria": "exfiltracion", "descripcion": "Se creó una regla que reenvía en secreto todos los correos de una gerente hacia un buzón externo."}
+{"id": "LG-13", "categoria": "escalada_privilegios", "descripcion": "Un usuario común se añadió a sí mismo al grupo de administradores locales de varios servidores sin autorización."}
+{"id": "LG-14", "categoria": "escalada_privilegios", "descripcion": "Se ejecutó una utilidad que extrae contraseñas de la memoria del servidor de archivos desde la cuenta de un practicante."}
+{"id": "LG-15", "categoria": "escalada_privilegios", "descripcion": "Aparece una cuenta nueva de servicio con permisos totales sobre el dominio que nadie solicitó."}
+{"id": "LG-16", "categoria": "denegacion_servicio", "descripcion": "El sitio de clientes se volvió inaccesible porque miles de solicitudes idénticas llegan por segundo desde direcciones de todo el mundo."}
+{"id": "LG-17", "categoria": "denegacion_servicio", "descripcion": "El enlace de internet de la sede está saturado por una avalancha de paquetes dirigidos a un solo servidor."}
+{"id": "LG-18", "categoria": "denegacion_servicio", "descripcion": "La página de búsqueda del portal responde con errores y lentitud extrema; los registros muestran la misma consulta repetida miles de veces."}
+{"id": "LG-19", "categoria": "reconocimiento", "descripcion": "Una dirección externa recorrió más de mil puertos de los servidores públicos en pocos minutos."}
+{"id": "LG-20", "categoria": "reconocimiento", "descripcion": "Alguien intenta acceder a rutas como /admin, /backup y /.env del sitio web, probando una lista larga de nombres."}
+{"id": "LG-21", "categoria": "reconocimiento", "descripcion": "Un equipo de la red de ventas está listando los recursos compartidos de todos los equipos del segmento sin que exista una tarea de TI que lo explique."}
+{"id": "LG-22", "categoria": "benigno", "descripcion": "El equipo de infraestructura corrió el escaneo mensual de vulnerabilidades acordado con seguridad, según el calendario de mantenimiento."}
+{"id": "LG-23", "categoria": "benigno", "descripcion": "Una usuaria escribió mal su contraseña varias veces al volver de vacaciones y luego entró sin problema tras pedir un restablecimiento."}
+{"id": "LG-24", "categoria": "benigno", "descripcion": "La herramienta de respaldo nocturno transfirió datos cifrados al almacenamiento de la empresa, como ocurre todas las noches."}
+{"id": "LG-25", "categoria": "benigno", "descripcion": "El área de TI instaló la actualización mensual del sistema operativo en los equipos de ventas según el calendario de cambios; la regla de software nuevo se disparó en todos."}
+{"id": "LG-26", "categoria": "benigno", "descripcion": "Concientización envió la campaña de phishing simulado de este trimestre a 200 colaboradores, como estaba planificado."}
+{"id": "LG-27", "categoria": "benigno", "descripcion": "Un técnico de soporte se conectó por escritorio remoto al equipo de una usuaria que pidió ayuda mediante un ticket abierto."}
+{"id": "LG-28", "categoria": "benigno", "descripcion": "La regla de inicio de sesión fuera de horario se activó porque el equipo de cierre contable trabajó de noche, como cada fin de mes."}
+{"id": "LG-29", "categoria": "benigno", "descripcion": "El nuevo integrante de soporte fue incorporado al grupo de su área conforme a la solicitud aprobada por su jefe."}
+{"id": "LG-30", "categoria": "phishing", "descripcion": "Un proveedor falso escribió a cuentas por pagar pidiendo cambiar el número de cuenta para los próximos pagos, desde un dominio casi idéntico."}
+{"id": "LG-31", "categoria": "malware", "descripcion": "Una memoria USB conectada en recepción ejecutó automáticamente un programa que se copió a la carpeta de inicio."}
+{"id": "LG-32", "categoria": "reconocimiento", "descripcion": "Desde una dirección de internet se hicieron miles de consultas para descubrir los subdominios de la organización."}

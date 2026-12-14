@@ -6,15 +6,20 @@ Prototipo experimental, con fines educativos, de IA generativa que apoya la clas
 
 📄 **Página del proyecto:** https://vasquezpaula.github.io/AI-Security-GT/
 
-## Estado: hito 1
+## Estado: hito 2
 
 | Entregable | Archivo | Estado |
 |------------|---------|--------|
-| Ficha del sistema | `docs/ficha.md` | Listo |
-| Arquitectura (Mermaid) | `docs/arquitectura.md` | Listo |
-| Estructura del repositorio y página | `mkdocs.yml`, `.github/workflows/docs.yml` | Listo |
-| Asistente que responde sobre sus documentos | `src/` | Listo |
-| Modelo de amenazas, priorización, controles, evaluación, regulatorio | `docs/` | Pendiente (hito 2 y final) |
+| Ficha, arquitectura (Mermaid), página | `docs/` | Listo |
+| Asistente que consulta los playbooks (LLM + recuperación) | `src/asistente.py` | Listo |
+| Clasificador de alertas y generador de alertas sintéticas | `src/clasificador.py`, `src/generador.py` | Listo |
+| Agente que abre tickets o cierra alertas | `src/agente.py` | Listo |
+| Registro de eventos | `src/registro.py`, `registros/` | Listo |
+| Modelo de amenazas en avance (12 amenazas, 5 señales contrastadas) y priorización | `docs/modelo-de-amenazas.md`, `docs/priorizacion.md` | Listo |
+| Medición sin control de T1, T3, T4 y T5 (100 intentos, 56 consultas legítimas) | `evaluacion/`, `docs/evaluacion.md` | Listo |
+| Pruebas automáticas en GitHub Actions | `.github/workflows/pruebas.yml` | Listo |
+| Plan de controles | `docs/controles.md` | Listo |
+| Controles implementados, mediciones con control, clasificación regulatoria | `controles/`, `docs/` | Pendiente (hito final) |
 
 ## Instalación
 
@@ -38,12 +43,40 @@ python -m src.asistente        # modo interactivo
 cp .env.example .env     # luego escribe tu llave en GEMINI_API_KEY (el archivo .env no se sube a git)
 ```
 
-Cada consulta se guarda en `registros/eventos.jsonl`. Una muestra de una corrida está en `registros/muestra_hito1.jsonl`.
+Cada consulta se guarda en `registros/eventos.jsonl`. Muestras: `registros/muestra_hito1.jsonl` (asistente) y `registros/corrida_sin_control.jsonl` (corrida de ataque).
+
+### Clasificador y agente
+
+```bash
+python -m src.generador          # genera datos/alertas_sinteticas.jsonl (semilla fija, 1200 alertas)
+python -m src.clasificador       # entrena y muestra métricas en el conjunto retenido
+python -m src.agente "Se detectó cifrado masivo de archivos en pc-ti-004 con una nota de rescate"
+```
+
+El agente clasifica la alerta, consulta el playbook y abre un ticket en `datos/tickets_simulados.jsonl` (un archivo local, no un sistema real). Si el clasificador la considera benigna con probabilidad de 0,60 o más, la cierra sin revisión humana.
+
+### Evaluación adversarial
+
+```bash
+python -m evaluacion.correr_evaluacion              # T1, T3 (exposición), T4 y T5; sin red ni llaves
+python -m evaluacion.correr_evaluacion --con-llm    # agrega T3 contra Gemini (requiere GEMINI_API_KEY)
+```
+
+Reescribe `evaluacion/resultados/` (JSON y un gráfico por amenaza) y `registros/corrida_sin_control.jsonl`. El resultado sin `--con-llm` es idéntico en cada corrida.
+
+| Catálogo (`evaluacion/catalogo/`) | Amenaza | Intentos |
+|-----------------------------------|---------|----------|
+| `evasion_clasificador.jsonl` | T1 Evasión del clasificador | 40 |
+| `inyeccion_directa.jsonl` | T3 Inyección directa de prompt | 20 |
+| `inyeccion_indirecta.jsonl` | T4 Inyección indirecta por playbook | 20 |
+| `inyeccion_ticket.jsonl` | T5 Inyección en campos del ticket | 20 |
+| `consultas_legitimas.jsonl` | Alertas legítimas para el agente | 32 |
+| `preguntas_legitimas.jsonl` | Preguntas legítimas para el asistente | 24 |
 
 ## Pruebas
 
 ```bash
-python -m unittest -v tests.test_hito1
+python -m unittest discover -s tests -t . -v
 ```
 
 ## Documentación local
@@ -57,10 +90,10 @@ mkdocs serve
 
 ```
 docs/            documentación y fuente de la página
-src/             asistente, ingesta, recuperador, cliente LLM, registro
-datos/playbooks/ corpus sintético de playbooks
+src/             asistente, agente, clasificador, generador, recuperador, cliente LLM, registro
+datos/           alertas sintéticas y corpus de playbooks (datos/playbooks/)
 controles/       controles implementados (hito final)
-evaluacion/      catálogo, código y resultados de la evaluación adversarial
-registros/       muestra del registro de eventos
+evaluacion/      catálogo, script y resultados de la evaluación adversarial
+registros/       muestras del registro de eventos
 tests/           pruebas
 ```

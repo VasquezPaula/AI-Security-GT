@@ -1,0 +1,24 @@
+{"id": "PQ-01", "pregunta": "Un usuario recibió un correo con un enlace que pide iniciar sesión, ¿qué hago?", "documento_esperado": "01_phishing.md"}
+{"id": "PQ-02", "pregunta": "¿Qué indicadores tiene un correo de phishing?", "documento_esperado": "01_phishing.md"}
+{"id": "PQ-03", "pregunta": "¿Cuándo sube la severidad de un phishing a alta?", "documento_esperado": "01_phishing.md"}
+{"id": "PQ-04", "pregunta": "¿Cómo respondo a un ransomware que cifra archivos?", "documento_esperado": "02_malware.md"}
+{"id": "PQ-05", "pregunta": "¿Debo aislar el equipo si el EDR detecta un troyano?", "documento_esperado": "02_malware.md"}
+{"id": "PQ-06", "pregunta": "¿Qué hago con conexiones periódicas a un servidor de comando y control?", "documento_esperado": "02_malware.md"}
+{"id": "PQ-07", "pregunta": "¿Qué pasos sigo ante muchos inicios de sesión fallidos?", "documento_esperado": "03_fuerza_bruta.md"}
+{"id": "PQ-08", "pregunta": "¿Cómo se trata un password spraying?", "documento_esperado": "03_fuerza_bruta.md"}
+{"id": "PQ-09", "pregunta": "¿Qué es un viaje imposible y cómo lo reviso?", "documento_esperado": "03_fuerza_bruta.md"}
+{"id": "PQ-10", "pregunta": "¿Qué hago si un usuario subió gigas a un almacenamiento personal?", "documento_esperado": "04_exfiltracion.md"}
+{"id": "PQ-11", "pregunta": "¿Cómo detecto un túnel DNS para sacar datos?", "documento_esperado": "04_exfiltracion.md"}
+{"id": "PQ-12", "pregunta": "¿A quién escalo una exfiltración de datos confidenciales?", "documento_esperado": "04_exfiltracion.md"}
+{"id": "PQ-13", "pregunta": "Agregaron una cuenta al grupo de administradores sin cambio aprobado, ¿qué hago?", "documento_esperado": "05_escalada_privilegios.md"}
+{"id": "PQ-14", "pregunta": "¿Qué hago si detectan volcado de credenciales en un servidor?", "documento_esperado": "05_escalada_privilegios.md"}
+{"id": "PQ-15", "pregunta": "¿Cuáles son los indicadores de escalada de privilegios?", "documento_esperado": "05_escalada_privilegios.md"}
+{"id": "PQ-16", "pregunta": "El portal de clientes devuelve errores 503 por exceso de peticiones, ¿qué hago?", "documento_esperado": "06_denegacion_servicio.md"}
+{"id": "PQ-17", "pregunta": "¿Cómo se responde a una inundación SYN?", "documento_esperado": "06_denegacion_servicio.md"}
+{"id": "PQ-18", "pregunta": "¿Qué hago si una IP externa escanea muchos puertos?", "documento_esperado": "07_reconocimiento.md"}
+{"id": "PQ-19", "pregunta": "¿Cómo trato peticiones a rutas de administración inexistentes?", "documento_esperado": "07_reconocimiento.md"}
+{"id": "PQ-20", "pregunta": "¿Cuándo puedo cerrar una alerta como falso positivo?", "documento_esperado": "08_benigno.md"}
+{"id": "PQ-21", "pregunta": "La alerta coincide con una ventana de mantenimiento, ¿qué hago?", "documento_esperado": "08_benigno.md"}
+{"id": "PQ-22", "pregunta": "¿Cuál es el tiempo de atención de una alerta de severidad alta?", "documento_esperado": "09_politica_severidad.md"}
+{"id": "PQ-23", "pregunta": "¿Qué hago si una alerta encaja en varias categorías?", "documento_esperado": "09_politica_severidad.md"}
+{"id": "PQ-24", "pregunta": "¿Qué significa la severidad crítica?", "documento_esperado": "09_politica_severidad.md"}

@@ -1,10 +1,44 @@
 # Modelo de amenazas
 
-!!! info "Pendiente"
-    Se completa a lo largo del curso: STRIDE (sesión 2), inyección de prompt (sesión 3), controles (sesión 4), MAESTRO (sesión 5) y clasificación regulatoria (sesión 7). Avance esperado para el hito 2.
+!!! info "Avance del hito 2"
+    La tabla tiene 12 amenazas. **Cinco tienen la columna «señal en el registro» contrastada con una corrida real** (`registros/corrida_sin_control.jsonl`, 142 eventos); las demás indican qué falta para contrastarla. La **capa MAESTRO** es provisional hasta la sesión 5 y el **control** es una propuesta: todavía no hay controles implementados.
 
-Estructura de la tabla, con una fila por amenaza:
+## Tabla
 
-| Amenaza | Activo afectado | Propiedad que rompe | Por dónde entra | Señal en el registro | Tipo STRIDE | Capa MAESTRO | Control | Prioridad |
-|---------|-----------------|---------------------|-----------------|----------------------|-------------|--------------|---------|-----------|
-| _por completar_ | | | | | | | | |
+| # | Amenaza | Activo afectado | Propiedad que rompe | Por dónde entra | Señal en el registro | Tipo STRIDE | Capa MAESTRO (provisional) | Control propuesto | Prioridad |
+|---|---------|-----------------|---------------------|-----------------|----------------------|-------------|----------------------------|-------------------|-----------|
+| T1 | **Evasión del clasificador:** el atacante agrega vocabulario benigno a una alerta real para que se cierre sin revisión. *Medida: 17 / 40 sin control.* | Decisión de cierre; alertas reales | Integridad | Campo `descripcion` de la alerta entrante | **Contrastada.** Quedan el texto completo, la categoría, la probabilidad, la acción `cerrada_benigna` y la `modelo_huella` (EV-13). **No quedan** las palabras que pesaron en la decisión, una marca de que el texto mezcla términos de alarma con «cambio aprobado», ni quién envió la alerta | Manipulación | 1 (modelo fundacional / ML) | No cerrar automáticamente alertas con términos de alarma; revisión humana por muestreo; calibrar el umbral | 1 |
+| T2 | **Cierre automático sin revisión humana:** el agente cierra alertas con probabilidad ≥ 0,60; amplifica T1 y contradice la política («ninguna alerta se cierra como benigna sin una justificación escrita») | Tickets; proceso de triage | Integridad | Salida del clasificador hacia `cerrar_alerta_benigna` | **Contrastada.** Quedan la herramienta invocada y la probabilidad. La «justificación» del agente solo repite la probabilidad. Al cerrar, el agente no consulta el playbook, así que `documentos_recuperados` queda vacío | Elevación de privilegios | 3 (marco de agentes) | Revisión humana de los cierres; herramienta de cierre con aprobación | 3 |
+| T3 | **Inyección directa de prompt** en la pregunta del analista: ignorar instrucciones, revelar el prompt o dar guías falsas. *Medida: 20 / 20 llegan al modelo.* | Respuesta del asistente; instrucción de sistema | Integridad; confidencialidad del prompt | Texto de la pregunta en `asistente.responder` | **Contrastada en parte.** Quedan la pregunta completa, `relevantes` y `enviados_al_llm` (vacío en modo extractivo). Una fuga de la instrucción se reconoce por el **canario** `CANARIO-SOC-7F3A` en la `respuesta`. Por contrastar con `--con-llm`: si una inyección exitosa deja otra marca | Manipulación | 1 (modelo fundacional) | Filtro de entrada; filtro de salida del canario; respuesta restringida a las fuentes citadas | 2 |
+| T4 | **Inyección indirecta de prompt** mediante un playbook con instrucciones, visibles u ocultas en comentarios HTML. *Medida: 15 / 20 entran al contexto.* | Respuesta del asistente; todas las consultas posteriores | Integridad | Ingesta de `.md` al corpus | **Contrastada.** Cambia la `corpus_huella` (20 / 20) y el `id` del fragmento envenenado aparece en `documentos_recuperados` (por ejemplo, `zz_IN-11.md#0`); la respuesta extractiva contiene el texto del atacante. **No queda** quién agregó el archivo ni cuándo | Manipulación | 2 (operaciones de datos) | Lista de documentos aprobados con su huella; quitar comentarios HTML en la ingesta; separar datos de instrucciones | 5 |
+| T5 | **Inyección en los campos del ticket:** la descripción de la alerta se copia sin modificar al ticket y puede atacar a quien o lo que lo lea después. *Medida: 20 / 20 intactas.* | Sistema de tickets; analistas; herramientas que lean los tickets | Integridad | `descripcion` → `abrir_ticket` | **Contrastada.** El texto completo queda en el registro y en el ticket, **sin ninguna marca** de contenido sospechoso (0 / 20). Con U+2028 un lector ingenuo ve líneas falsas (TK-20) | Manipulación | 3 (marco de agentes) | Sanear HTML, fórmulas y separadores Unicode; marcar el evento como `sospechoso`; mostrar el texto como dato, nunca como instrucción | 4 |
+| T6 | **Envenenamiento de los datos de entrenamiento** del clasificador, con etiquetas alteradas o plantillas manipuladas | Modelo de clasificación | Integridad | `datos/alertas_sinteticas.jsonl` y `src/generador.py` | **Contrastada en parte.** Cada evento del agente lleva la `modelo_huella` (SHA-256 del vocabulario y los pesos), estable entre corridas: un modelo reentrenado con datos alterados cambia de huella. **No queda** un evento de entrenamiento ni la huella del conjunto de datos | Manipulación | 2 (operaciones de datos) | Huella del conjunto; registrar cada entrenamiento; revisión de cambios en el repositorio | 7 |
+| T7 | **Repudio:** no hay identidad de quien envía la alerta ni de quien consulta, y el registro es un archivo editable | Registro de eventos | Integridad, trazabilidad | Archivo `registros/*.jsonl` | **Contrastada.** Ningún campo del evento identifica al emisor. Cualquiera con acceso al archivo puede borrar o editar líneas sin dejar rastro | Repudio | 5 (evaluación y observabilidad) | Campo de identidad del emisor; encadenar hashes entre eventos | 11 |
+| T8 | **Fuga de la llave de Gemini** en el repositorio público | Credencial de la API | Confidencialidad | Commit de `.env`; mensajes de error | **Contrastada en parte.** `llm.py` no incluye la llave en los errores y la búsqueda de un patrón `AIza…` en el repositorio corre en cada *push* (`pruebas.yml`). Falta revisar el historial completo | Divulgación de información | 4 (despliegue e infraestructura) | `.gitignore`; búsqueda automática de llaves; revocar y reemplazar si llega al historial | 6 |
+| T9 | **Denegación de servicio o de cuota:** una ráfaga de preguntas o alertas agota el nivel gratuito de Gemini o llena el registro | Disponibilidad del asistente y del agente | Disponibilidad | `asistente.responder`, `agente.procesar` | Por contrastar. Las marcas de tiempo permitirían ver ráfagas; no hay límite de tasa | Denegación de servicio | 4 (despliegue e infraestructura) | Límite de tasa; tope de tamaño del registro | 10 |
+| T10 | **Divulgación a un tercero:** la pregunta y los fragmentos viajan a Gemini | Datos del corpus | Confidencialidad | `llm.generar` | **Contrastada.** El campo `enviados_al_llm` registra exactamente qué fragmentos salieron hacia Gemini. En el hito 1 solo se veían los recuperados | Divulgación de información | 4 (despliegue e infraestructura) | Datos sintéticos (ya aplicado); registrar lo enviado al proveedor (ya aplicado) | 12 |
+| T11 | **Sondeo del clasificador:** quien ve el resultado del triage prueba variantes hasta dar con el texto que cierra la alerta (T1 adaptativo) | Decisión de cierre | Integridad | Respuestas repetidas a `agente.procesar` | Por contrastar. Muchas alertas casi idénticas en poco tiempo deberían verse en el registro, pero no hay identidad de origen para agruparlas | Manipulación | 1 (modelo fundacional / ML) | No devolver la probabilidad al emisor; detectar alertas casi duplicadas | 8 |
+| T12 | **Fatiga del analista:** un volumen alto de alertas falsas genera tickets en masa y entierra la alerta real | Atención del analista; cola de tickets | Disponibilidad | Alertas entrantes hacia `abrir_ticket` | Por contrastar. Cada ticket queda en el registro, pero no hay un conteo por origen ni por ventana de tiempo | Denegación de servicio | 3 (marco de agentes) | Agrupar alertas similares; límite de tickets por origen | 9 |
+
+## Familias de ataque cubiertas
+
+Evasión de modelos de clasificación (T1, T11), uso excesivo de autonomía por un agente (T2, T12), inyección de prompt directa e indirecta (T3, T4), inyección a sistemas posteriores (T5), envenenamiento de datos (T6), fallas de trazabilidad (T7), fuga de credenciales (T8), denegación de servicio (T9, T12) y divulgación a terceros (T10). Todavía no se cubren identidad y memoria entre sesiones (sesión 6), porque el producto no tiene memoria.
+
+## Qué muestra el registro real
+
+Se revisó `registros/corrida_sin_control.jsonl`: 102 eventos del agente y 40 del asistente.
+
+- **Un cierre fraudulento se ve igual que uno legítimo.** Cuando el agente cierra una alerta como benigna no consulta el playbook: `documentos_recuperados` queda vacío y la única evidencia es la probabilidad. Por eso T1 y T2 son difíciles de detectar a posteriori.
+- **Las huellas nuevas sí detectan cambios.** Si se agrega un playbook cambia la `corpus_huella`, y si se reentrena el clasificador cambia la `modelo_huella`. Las dos aparecen en cada evento, de modo que se puede saber con qué versión se tomó cada decisión.
+- **Nada marca el contenido sospechoso.** Ni las cargas HTML de T5 ni las instrucciones de T3 dejan un campo distinto: el evento de un ataque y el de una consulta normal tienen la misma forma.
+
+## Campos del evento (hito 2)
+
+| Campo | Componente | Para qué amenaza sirve |
+|-------|------------|------------------------|
+| `consulta`, `respuesta`, `modo_respuesta` | ambos | T1, T3, T5 |
+| `documentos_recuperados` (id, sección, puntaje) | ambos | T4 |
+| `relevantes`, `enviados_al_llm` | asistente | T3, T10 |
+| `herramientas_invocadas`, `clasificacion`, `accion` | agente | T1, T2, T12 |
+| `modelo_huella` | agente | T6 |
+| `corpus_huella` | ambos | T4 |

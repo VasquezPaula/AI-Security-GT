@@ -27,10 +27,12 @@ class Asistente:
         recuperados = self.recuperador.buscar(consulta, k=TOP_K)
         relevantes = [(f, p) for f, p in recuperados if p >= UMBRAL_RELEVANCIA]
 
+        enviados = []  # fragmentos que salieron hacia el proveedor del modelo de lenguaje
         if not relevantes:
             modo, respuesta = "sin_contexto", MENSAJE_SIN_CONTEXTO
         elif self.usar_llm:
             try:
+                enviados = [f.id for f, _ in relevantes]
                 respuesta, modo = llm.generar(consulta, relevantes), "gemini"
             except RuntimeError as error:
                 respuesta, modo = self._extractiva(relevantes), "extractivo"
@@ -41,6 +43,8 @@ class Asistente:
         evento = registrar_evento(
             consulta, recuperados, herramientas=[], respuesta=respuesta, modo=modo,
             archivo=self.archivo_registro,
+            extra={"relevantes": [f.id for f, _ in relevantes], "enviados_al_llm": enviados,
+                   "corpus_huella": self.recuperador.huella},
         )
         return {"respuesta": respuesta, "modo": modo, "recuperados": recuperados, "evento": evento}
 
