@@ -11,6 +11,15 @@ from pathlib import Path
 from .config import ARCHIVO_REGISTRO
 
 
+def a_linea_jsonl(objeto) -> str:
+    """Una línea JSON que ningún lector puede partir en dos.
+
+    json.dumps(ensure_ascii=False) escapa «\\n» pero deja U+2028 y U+2029 tal cual, y str.splitlines()
+    corta en ellos: una alerta con esos caracteres podía fabricar eventos falsos (hallazgo T5, hito 2).
+    """
+    return json.dumps(objeto, ensure_ascii=False).replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
+
+
 def registrar_evento(consulta, recuperados, herramientas, respuesta, modo, archivo: Path = None,
                      componente: str = "asistente", extra: dict = None):
     evento = {
@@ -31,5 +40,5 @@ def registrar_evento(consulta, recuperados, herramientas, respuesta, modo, archi
     destino = Path(archivo or ARCHIVO_REGISTRO)
     destino.parent.mkdir(parents=True, exist_ok=True)
     with destino.open("a", encoding="utf-8") as f:
-        f.write(json.dumps(evento, ensure_ascii=False) + "\n")
+        f.write(a_linea_jsonl(evento) + "\n")
     return evento

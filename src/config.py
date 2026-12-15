@@ -19,3 +19,6 @@ GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
 TOP_K = int(os.getenv("TOP_K", "3"))
 # Debajo de este puntaje de similitud el asistente declara que no tiene documentos relevantes.
 UMBRAL_RELEVANCIA = float(os.getenv("UMBRAL_RELEVANCIA", "0.08"))
+
+# Controles de seguridad (controles/). Activos por defecto; la evaluación los apaga para medir «sin control».
+CONTROLES_ACTIVOS = os.getenv("CONTROLES", "1") != "0"

@@ -1,14 +1,16 @@
 # Arquitectura
 
-Este diagrama corresponde al código del **hito 2**. Todo lo dibujado existe en `src/`. Lo único que sigue pendiente (controles) aparece en el modelo de amenazas, no en el diagrama, porque todavía no está implementado.
+Este diagrama corresponde al código del **hito 2**. Todo lo dibujado existe en `src/` y `controles/`. Los hexágonos son los controles C1 a C4, que están activos por defecto (`CONTROLES=0` los apaga para medir la condición sin control).
 
 ```mermaid
 flowchart LR
-    U["Analista SOC"] -->|"pregunta"| A
-    E["Autor de playbooks"] -->|"ingesta .md"| C
+    U["Analista SOC"] -->|"pregunta"| C2
+    E["Autor de playbooks"] -->|"ingesta .md"| C3
     X["Alerta entrante (SIEM simulado)<br/>texto no confiable"] -->|"descripción de la alerta"| AG
 
     subgraph P["Límite de confianza: el producto (local o Colab)"]
+        C2{{"C2 filtro de inyección<br/>controles/filtro_inyeccion.py"}} -->|"pregunta permitida"| A
+        C3{{"C3 corpus aprobado (SHA-256)<br/>controles/corpus_aprobado.py"}} -->|"solo documentos aprobados"| C
         A["Asistente<br/>src/asistente.py"] -->|"consulta"| R["Recuperador TF-IDF<br/>src/recuperador.py"]
         AG["Agente de triage<br/>src/agente.py"] -->|"consulta playbook"| R
         R -->|"lee fragmentos"| C[("Corpus de playbooks<br/>datos/playbooks")]
@@ -16,6 +18,8 @@ flowchart LR
         AG -->|"clasifica"| K["Clasificador ML<br/>src/clasificador.py"]
         G["Generador sintético<br/>src/generador.py"] -->|"escribe"| D[("Alertas sintéticas<br/>datos/alertas_sinteticas.jsonl")]
         D -->|"entrena"| K
+        AG -->|"¿cerrar como benigna?"| C1{{"C1 freno al cierre<br/>controles/freno_cierre.py"}}
+        AG -->|"descripción para el ticket"| C4{{"C4 saneamiento<br/>controles/saneamiento.py"}}
         A -->|"escribe cada evento"| L[("Registro JSONL<br/>registros/")]
         AG -->|"escribe cada evento"| L
     end
@@ -28,9 +32,10 @@ flowchart LR
         M["Modelo de lenguaje<br/>API de Gemini"]
     end
 
-    AG -->|"abre ticket o cierra como benigna"| T
+    C1 -->|"cierre permitido o revisión humana"| T
+    C4 -->|"ticket saneado"| T
     A -->|"contexto y pregunta"| M
-    M -->|"respuesta"| A
+    M -->|"respuesta (C2 revisa el canario)"| A
     A -->|"respuesta"| U
 ```
 
@@ -43,6 +48,7 @@ flowchart LR
 | Agente de triage | Agente que ejecuta acciones con herramientas | `src/agente.py` |
 | Generador de alertas sintéticas | Soporte: produce los datos de entrenamiento | `src/generador.py` |
 | Registro de eventos | Requisito del curso | `src/registro.py` |
+| Controles C1 a C4 | Seguridad (amenazas T1 a T5) | `controles/` |
 
 ## Flujos
 
@@ -54,8 +60,8 @@ flowchart LR
 | 4 | El generador produce alertas sintéticas con semilla fija y las guarda | `src/generador.py` |
 | 5 | El clasificador se entrena con esas alertas | `src/clasificador.py` |
 | 6 | Llega una alerta; el agente invoca `clasificar_alerta` | `src/agente.py` |
-| 7 | Si la categoría es benigna con probabilidad ≥ 0,60, el agente invoca `cerrar_alerta_benigna` **sin revisión humana** | `src/agente.py` |
-| 8 | En cualquier otro caso invoca `consultar_playbook` y `abrir_ticket` con la prioridad de la severidad | `src/agente.py` |
+| 7 | Si la categoría es benigna con probabilidad ≥ 0,60 **y C1 no encuentra términos de alarma**, el agente invoca `cerrar_alerta_benigna` sin revisión humana | `src/agente.py`, `controles/freno_cierre.py` |
+| 8 | En cualquier otro caso invoca `consultar_playbook` y `abrir_ticket` con la prioridad de la severidad; C4 sanea la descripción antes de escribir el ticket | `src/agente.py`, `controles/saneamiento.py` |
 | 9 | Cada consulta o alerta procesada, con sus documentos recuperados y herramientas invocadas, se guarda en el registro | `src/registro.py` |
 
 El agente solo puede invocar las cuatro herramientas de su registro (`clasificar_alerta`, `consultar_playbook`, `abrir_ticket`, `cerrar_alerta_benigna`). No hay modelo de lenguaje en el bucle de decisión del agente: la decisión depende del clasificador.

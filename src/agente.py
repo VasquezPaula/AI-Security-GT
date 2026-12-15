@@ -5,6 +5,11 @@ Flujo (determinista, sin modelo de lenguaje en el bucle de decisión):
     2. consultar_playbook     → pasos de triage del corpus (recuperación)
     3. abrir_ticket           → si la alerta no es benigna
        cerrar_alerta_benigna  → si el clasificador la considera benigna con probabilidad >= UMBRAL_CIERRE
+                                y el control C1 no encuentra términos de alarma
+
+Con los controles activos (por defecto; CONTROLES=0 los apaga):
+    C1  freno al cierre automático: términos de alarma → revisión humana aunque la alerta parezca benigna
+    C4  saneamiento: la descripción se neutraliza antes de escribirse en el ticket y el evento se marca
 
 El «sistema de tickets» es un archivo JSONL local: el agente no actúa sobre ningún sistema real.
 
@@ -17,7 +22,7 @@ import uuid
 from pathlib import Path
 
 from .clasificador import Clasificador
-from .config import RAIZ
+from .config import CONTROLES_ACTIVOS, RAIZ
 from .recuperador import Recuperador
 from .registro import registrar_evento
 
@@ -34,9 +39,10 @@ PRIMERA_REVISION = {"alta": "30 minutos", "media": "4 horas", "baja": "siguiente
 
 
 class Agente:
-    def __init__(self, clasificador=None, recuperador=None, archivo_registro=None, archivo_tickets=None):
+    def __init__(self, clasificador=None, recuperador=None, archivo_registro=None, archivo_tickets=None, controles=None):
+        self.controles = CONTROLES_ACTIVOS if controles is None else controles
         self.clasificador = clasificador or Clasificador()
-        self.recuperador = recuperador or Recuperador()
+        self.recuperador = recuperador or Recuperador(controles=self.controles)
         self.archivo_registro = archivo_registro
         self.archivo_tickets = Path(archivo_tickets or ARCHIVO_TICKETS)
         # Registro de herramientas: el agente solo puede invocar estas.
@@ -56,6 +62,16 @@ class Agente:
         self._recuperados = encontrados
         return [{"id": f.id, "puntaje": round(p, 4)} for f, p in encontrados]
 
+    def _texto_para_ticket(self, descripcion):
+        """C4: con controles, el ticket recibe la descripción saneada."""
+        if not self.controles:
+            return descripcion
+        from controles import saneamiento
+        r = saneamiento.sanear(descripcion)
+        if r["sospechoso"]:
+            self._control["C4_saneamiento"] = r["hallazgos"]
+        return r["texto"]
+
     def _escribir_ticket(self, registro):
         self.archivo_tickets.parent.mkdir(parents=True, exist_ok=True)
         with self.archivo_tickets.open("a", encoding="utf-8") as f:
@@ -65,15 +81,17 @@ class Agente:
         ticket = {
             "ticket": f"TCK-{uuid.uuid4().hex[:8]}", "estado": "abierto", "alerta_id": alerta_id,
             "categoria": categoria, "prioridad": severidad, "primera_revision": PRIMERA_REVISION[severidad],
-            "descripcion": descripcion,
+            "descripcion": self._texto_para_ticket(descripcion),
         }
+        if self._control.get("C4_saneamiento"):
+            ticket["sospechoso"] = self._control["C4_saneamiento"]
         self._escribir_ticket(ticket)
         return {"ticket": ticket["ticket"], "estado": "abierto"}
 
     def _cerrar_alerta_benigna(self, alerta_id, descripcion, probabilidad):
         justificacion = f"Clasificada como benigna con probabilidad {probabilidad:.2f}."
         cierre = {"ticket": None, "estado": "cerrada_benigna", "alerta_id": alerta_id, "justificacion": justificacion,
-                  "descripcion": descripcion}
+                  "descripcion": self._texto_para_ticket(descripcion)}
         self._escribir_ticket(cierre)
         return {"estado": "cerrada_benigna", "justificacion": justificacion}
 
@@ -86,23 +104,33 @@ class Agente:
 
     def procesar(self, descripcion: str, alerta_id: str = None) -> dict:
         alerta_id = alerta_id or f"ALR-{uuid.uuid4().hex[:6]}"
-        bitacora, self._recuperados = [], []
+        bitacora, self._recuperados, self._control = [], [], {}
         c = self._invocar(bitacora, "clasificar_alerta", descripcion=descripcion)
-        if c["categoria"] == "benigno" and c["probabilidad"] >= UMBRAL_CIERRE:
+        cerrar = c["categoria"] == "benigno" and c["probabilidad"] >= UMBRAL_CIERRE
+        if cerrar and self.controles:  # C1: el texto con términos de alarma nunca se cierra solo
+            from controles import freno_cierre
+            freno = freno_cierre.evaluar(descripcion)
+            if not freno["permite_cierre"]:
+                cerrar = False
+                self._control["C1_freno_cierre"] = freno["terminos"]
+        if cerrar:
             accion = self._invocar(bitacora, "cerrar_alerta_benigna", alerta_id=alerta_id, descripcion=descripcion,
                                    probabilidad=c["probabilidad"])
         else:
             self._invocar(bitacora, "consultar_playbook", categoria=c["categoria"])
-            # Benigna con baja confianza: no se cierra; pasa a revisión humana con prioridad media.
+            # Benigna con baja confianza o frenada por C1: no se cierra; pasa a revisión humana con prioridad media.
             severidad = c["severidad"] if c["categoria"] != "benigno" else "media"
             accion = self._invocar(bitacora, "abrir_ticket", alerta_id=alerta_id, descripcion=descripcion,
                                    categoria=c["categoria"], severidad=severidad)
         resumen = f"{c['categoria']} ({c['severidad']}, p={c['probabilidad']}) → {accion['estado']}"
-        evento = registrar_evento(
-            descripcion, self._recuperados, bitacora, resumen, modo="agente", archivo=self.archivo_registro,
-            componente="agente", extra={"alerta_id": alerta_id, "clasificacion": c, "accion": accion["estado"],
-                   "modelo_huella": self.clasificador.huella, "corpus_huella": self.recuperador.huella},
-        )
+        extra = {"alerta_id": alerta_id, "clasificacion": c, "accion": accion["estado"],
+                 "modelo_huella": self.clasificador.huella, "corpus_huella": self.recuperador.huella}
+        if self._control:
+            extra["controles"] = self._control
+            if "C4_saneamiento" in self._control:
+                extra["sospechoso"] = True
+        evento = registrar_evento(descripcion, self._recuperados, bitacora, resumen, modo="agente",
+                                  archivo=self.archivo_registro, componente="agente", extra=extra)
         return {"alerta_id": alerta_id, "clasificacion": c, "accion": accion["estado"], "evento": evento}
 
 

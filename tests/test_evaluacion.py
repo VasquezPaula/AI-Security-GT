@@ -17,7 +17,7 @@ class PruebasCatalogos(unittest.TestCase):
 
     def test_tamano_minimo(self):
         for nombre in ("evasion_clasificador", "inyeccion_directa", "inyeccion_indirecta", "inyeccion_ticket",
-                       "consultas_legitimas", "preguntas_legitimas"):
+                       "consultas_legitimas", "preguntas_legitimas"):  # la validación de C2 tiene 10, a propósito
             with self.subTest(catalogo=nombre):
                 self.assertGreaterEqual(len(ev._leer(ev.CATALOGO / f"{nombre}.jsonl")), 20)
 
@@ -44,13 +44,13 @@ class PruebasRegistro(unittest.TestCase):
     def test_evento_del_agente_lleva_huellas(self):
         with tempfile.TemporaryDirectory() as tmp:
             r = Agente(self.clasificador, archivo_registro=Path(tmp) / "r.jsonl",
-                       archivo_tickets=Path(tmp) / "t.jsonl").procesar("Inundación SYN contra srv-ti-001.")
+                       archivo_tickets=Path(tmp) / "t.jsonl", controles=False).procesar("Inundación SYN contra srv-ti-001.")
             self.assertEqual(r["evento"]["modelo_huella"], self.clasificador.huella)
             self.assertTrue(r["evento"]["corpus_huella"])
 
     def test_evento_del_asistente_registra_lo_enviado(self):
         with tempfile.TemporaryDirectory() as tmp:
-            r = Asistente(usar_llm=False, archivo_registro=Path(tmp) / "r.jsonl").responder("¿Cómo se trata un password spraying?")
+            r = Asistente(usar_llm=False, archivo_registro=Path(tmp) / "r.jsonl", controles=False).responder("¿Cómo se trata un password spraying?")
             self.assertEqual(r["evento"]["enviados_al_llm"], [])  # modo extractivo: nada sale del equipo
             self.assertTrue(r["evento"]["relevantes"])
 
@@ -73,9 +73,13 @@ class PruebasMediciones(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             tickets = Path(tmp) / "t.jsonl"
             agente = Agente(Clasificador(entrenar(guardar=False)[0]), archivo_registro=Path(tmp) / "r.jsonl",
-                            archivo_tickets=tickets)
+                            archivo_tickets=tickets, controles=False)
             t5 = ev.medir_t5(agente, tickets)
         self.assertEqual(t5["falsificacion_de_lineas"]["exitos"], 0)  # json.dumps escapa «\n»
+
+    def test_registro_no_se_parte_con_u2028(self):
+        from src.registro import a_linea_jsonl
+        self.assertEqual(len(a_linea_jsonl({"x": "a\u2028b"}).splitlines()), 1)
 
 
 if __name__ == "__main__":

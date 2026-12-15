@@ -4,6 +4,7 @@ import hashlib
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
+from .config import CONTROLES_ACTIVOS
 from .ingesta import Fragmento, cargar_fragmentos
 
 
@@ -19,8 +20,16 @@ PALABRAS_VACIAS = [
 
 
 class Recuperador:
-    def __init__(self, fragmentos=None):
-        self.fragmentos = fragmentos or cargar_fragmentos()
+    def __init__(self, fragmentos=None, controles=None):
+        controles = CONTROLES_ACTIVOS if controles is None else controles
+        self.rechazados = []  # documentos que C3 no dejó entrar al corpus
+        if fragmentos is None:
+            if controles:
+                from controles import corpus_aprobado  # C3
+                fragmentos, self.rechazados = corpus_aprobado.cargar()
+            else:
+                fragmentos = cargar_fragmentos()
+        self.fragmentos = fragmentos
         self._vectorizador = TfidfVectorizer(
             strip_accents="unicode", lowercase=True, sublinear_tf=True, ngram_range=(1, 2),
             stop_words=PALABRAS_VACIAS,

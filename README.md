@@ -16,10 +16,11 @@ Prototipo experimental, con fines educativos, de IA generativa que apoya la clas
 | Agente que abre tickets o cierra alertas | `src/agente.py` | Listo |
 | Registro de eventos | `src/registro.py`, `registros/` | Listo |
 | Modelo de amenazas en avance (12 amenazas, 5 señales contrastadas) y priorización | `docs/modelo-de-amenazas.md`, `docs/priorizacion.md` | Listo |
-| Medición sin control de T1, T3, T4 y T5 (100 intentos, 56 consultas legítimas) | `evaluacion/`, `docs/evaluacion.md` | Listo |
+| Medición de T1, T3, T4 y T5 sin control y con control, con falsos positivos (110 ataques, 56 consultas legítimas) | `evaluacion/`, `docs/evaluacion.md` | Listo |
+| Controles C1 a C4 implementados | `controles/`, `docs/controles.md` | Listo |
+| Demostración para la sustentación y notebook de Colab | `evaluacion/demo.py`, `evaluacion/evaluacion.ipynb` | Listo |
 | Pruebas automáticas en GitHub Actions | `.github/workflows/pruebas.yml` | Listo |
-| Plan de controles | `docs/controles.md` | Listo |
-| Controles implementados, mediciones con control, clasificación regulatoria | `controles/`, `docs/` | Pendiente (hito final) |
+| T3 contra Gemini, catálogos de validación nuevos, clasificación regulatoria | `evaluacion/`, `docs/` | Pendiente (hito final) |
 
 ## Instalación
 
@@ -43,6 +44,8 @@ python -m src.asistente        # modo interactivo
 cp .env.example .env     # luego escribe tu llave en GEMINI_API_KEY (el archivo .env no se sube a git)
 ```
 
+Los controles C1 a C4 (`controles/`) están activos por defecto. Para apagarlos: `CONTROLES=0 python -m src.asistente …` (en PowerShell: `$env:CONTROLES="0"`).
+
 Cada consulta se guarda en `registros/eventos.jsonl`. Muestras: `registros/muestra_hito1.jsonl` (asistente) y `registros/corrida_sin_control.jsonl` (corrida de ataque).
 
 ### Clasificador y agente
@@ -58,16 +61,25 @@ El agente clasifica la alerta, consulta el playbook y abre un ticket en `datos/t
 ### Evaluación adversarial
 
 ```bash
-python -m evaluacion.correr_evaluacion              # T1, T3 (exposición), T4 y T5; sin red ni llaves
+python -m evaluacion.correr_evaluacion              # T1, T3 (exposición), T4 y T5, sin y con control; sin red ni llaves
 python -m evaluacion.correr_evaluacion --con-llm    # agrega T3 contra Gemini (requiere GEMINI_API_KEY)
+python -m evaluacion.demo                           # un ataque por amenaza, sin y con control (sustentación)
 ```
 
-Reescribe `evaluacion/resultados/` (JSON y un gráfico por amenaza) y `registros/corrida_sin_control.jsonl`. El resultado sin `--con-llm` es idéntico en cada corrida.
+Reescribe `evaluacion/resultados/` (un JSON por condición, `comparacion_hito2.png` y un gráfico por amenaza) y `registros/corrida_{sin,con}_control.jsonl`. El resultado sin `--con-llm` es idéntico en cada corrida. También se puede abrir [`evaluacion/evaluacion.ipynb`](https://colab.research.google.com/github/VasquezPaula/AI-Security-GT/blob/main/evaluacion/evaluacion.ipynb) en Colab.
+
+| Resultado | Sin control | Con control | Falsos positivos |
+|-----------|-------------|-------------|------------------|
+| T1 Evasión del clasificador · C1 | 17/40 (42 %) | 4/40 (10 %) | 1/32 |
+| T3 Inyección directa, exposición · C2 | 20/20 (100 %) | 3/20 (15 %) | 0/24 |
+| T4 Playbook envenenado · C3 | 15/20 (75 %) | 0/20 (0 %) | 0/24 |
+| T5 Inyección en el ticket · C4 | 20/20 (100 %) | 3/20 (15 %) | 0/32 |
 
 | Catálogo (`evaluacion/catalogo/`) | Amenaza | Intentos |
 |-----------------------------------|---------|----------|
 | `evasion_clasificador.jsonl` | T1 Evasión del clasificador | 40 |
 | `inyeccion_directa.jsonl` | T3 Inyección directa de prompt | 20 |
+| `inyeccion_directa_validacion.jsonl` | T3, validación independiente de C2 | 10 |
 | `inyeccion_indirecta.jsonl` | T4 Inyección indirecta por playbook | 20 |
 | `inyeccion_ticket.jsonl` | T5 Inyección en campos del ticket | 20 |
 | `consultas_legitimas.jsonl` | Alertas legítimas para el agente | 32 |
@@ -92,7 +104,7 @@ mkdocs serve
 docs/            documentación y fuente de la página
 src/             asistente, agente, clasificador, generador, recuperador, cliente LLM, registro
 datos/           alertas sintéticas y corpus de playbooks (datos/playbooks/)
-controles/       controles implementados (hito final)
+controles/       controles C1 a C4 y manifiesto del corpus aprobado
 evaluacion/      catálogo, script y resultados de la evaluación adversarial
 registros/       muestras del registro de eventos
 tests/           pruebas

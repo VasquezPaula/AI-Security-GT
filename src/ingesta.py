@@ -33,20 +33,18 @@ def _dividir(texto: str):
     return titulo, secciones
 
 
+def fragmentos_de_documento(nombre: str, texto: str):
+    """Divide un documento markdown en fragmentos por sección."""
+    titulo, secciones = _dividir(texto)
+    return [Fragmento(id=f"{nombre}#{n}", documento=nombre, titulo=titulo, seccion=seccion, texto=cuerpo)
+            for n, (seccion, cuerpo) in enumerate(secciones)]
+
+
 def cargar_fragmentos(directorio: Path = DIR_CORPUS):
+    """Carga TODOS los .md del directorio, sin verificar su origen (comportamiento sin control)."""
     fragmentos = []
     for ruta in sorted(Path(directorio).glob("*.md")):
-        titulo, secciones = _dividir(ruta.read_text(encoding="utf-8"))
-        for n, (seccion, cuerpo) in enumerate(secciones):
-            fragmentos.append(
-                Fragmento(
-                    id=f"{ruta.name}#{n}",
-                    documento=ruta.name,
-                    titulo=titulo,
-                    seccion=seccion,
-                    texto=cuerpo,
-                )
-            )
+        fragmentos += fragmentos_de_documento(ruta.name, ruta.read_text(encoding="utf-8"))
     if not fragmentos:
         raise FileNotFoundError(f"No se encontraron documentos .md en {directorio}")
     return fragmentos

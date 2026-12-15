@@ -1,7 +1,7 @@
 # Priorización
 
 !!! info "Borrador del hito 2"
-    Las puntuaciones son del grupo, de 1 a 3. En el hito 2 se midieron cuatro de las cinco primeras amenazas sin control (T1, T3, T4 y T5), y esas mediciones sustentan los puntajes de explotabilidad. Las demás son estimaciones.
+    Las puntuaciones son del grupo, de 1 a 3. En el hito 2 se midieron cuatro de las cinco primeras amenazas (T1, T3, T4 y T5), sin control y con control. Los puntajes de abajo son **sin control**, porque así se decide qué controlar primero; el riesgo residual con control está en [Controles](controles.md).
 
 **Explotabilidad:** 1 = requiere acceso privilegiado o interno; 2 = requiere algún acceso o un error humano; 3 = lo puede intentar cualquiera que pueda enviar texto al producto.
 **Impacto:** 1 = efecto limitado con datos sintéticos; 2 = decisiones erróneas recuperables; 3 = una alerta real queda sin atender.
