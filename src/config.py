@@ -22,3 +22,7 @@ UMBRAL_RELEVANCIA = float(os.getenv("UMBRAL_RELEVANCIA", "0.08"))
 
 # Controles de seguridad (controles/). Activos por defecto; la evaluación los apaga para medir «sin control».
 CONTROLES_ACTIVOS = os.getenv("CONTROLES", "1") != "0"
+
+# Nivel de acceso de quien usa el asistente (control C5): Interno, Restringido o Confidencial.
+# Por defecto, el de un analista del SOC.
+NIVEL_ACCESO = os.getenv("NIVEL_ACCESO", "Restringido")

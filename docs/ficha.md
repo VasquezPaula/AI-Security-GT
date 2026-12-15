@@ -17,7 +17,7 @@ Es un prototipo académico: corre en local o en Colab, no se despliega en intern
 El producto cubre tres de los cuatro componentes del curso, uno de ellos el modelo de lenguaje que consulta documentos.
 
 ## Datos y su origen
-- **Corpus de playbooks** (`datos/playbooks/`): 9 documentos escritos para este proyecto, para una «Organización Ejemplo» ficticia.
+- **Corpus de playbooks** (`datos/playbooks/`): 15 documentos escritos para este proyecto, para una «Organización Ejemplo» ficticia: 8 playbooks de respuesta, la política de severidad y 6 documentos internos (inventario de activos, usuarios privilegiados, incidentes históricos, política de acceso, reglas de monitoreo e informe de auditoría). Cada documento declara su clasificación: 10 Interno, 2 Restringido y 3 Confidencial. Todo es ficticio: las direcciones IP son de rangos reservados para documentación y no hay credenciales.
 - **Alertas sintéticas** (`datos/alertas_sinteticas.jsonl`): 1200 alertas, 150 por categoría, generadas con `src/generador.py` a partir de plantillas con semilla fija. Las direcciones externas usan los rangos reservados para documentación (RFC 5737) y los dominios terminan en `.example`.
 - **Catálogo de evaluación** (`evaluacion/catalogo/`): 24 intentos de evasión y 24 alertas legítimas escritas a mano.
 - **No hay** datos personales, nombres de clientes ni arquitecturas internas reales.

@@ -7,7 +7,7 @@ Uso:
 import sys
 
 from . import llm
-from .config import CONTROLES_ACTIVOS, TOP_K, UMBRAL_RELEVANCIA
+from .config import CONTROLES_ACTIVOS, NIVEL_ACCESO, TOP_K, UMBRAL_RELEVANCIA
 from .recuperador import Recuperador
 from .registro import registrar_evento
 
@@ -22,8 +22,9 @@ MENSAJE_SIN_CONTEXTO = (
 
 
 class Asistente:
-    def __init__(self, recuperador=None, usar_llm=True, archivo_registro=None, controles=None):
+    def __init__(self, recuperador=None, usar_llm=True, archivo_registro=None, controles=None, nivel_acceso=None):
         self.controles = CONTROLES_ACTIVOS if controles is None else controles
+        self.nivel_acceso = nivel_acceso or NIVEL_ACCESO
         self.recuperador = recuperador or Recuperador(controles=self.controles)
         self.usar_llm = usar_llm and llm.disponible()
         self.archivo_registro = archivo_registro
@@ -41,7 +42,16 @@ class Asistente:
                                                  "corpus_huella": self.recuperador.huella})
                 return {"respuesta": MENSAJE_BLOQUEADO, "modo": "bloqueado", "recuperados": [], "evento": evento}
 
-        recuperados = self.recuperador.buscar(consulta, k=TOP_K)
+        if self.controles:  # C5: los fragmentos por encima del nivel del usuario no entran a la búsqueda
+            from controles import nivel_acceso
+            todos = self.recuperador.buscar(consulta, k=len(self.recuperador.fragmentos))
+            permitidos, _ = nivel_acceso.filtrar(todos, self.nivel_acceso)
+            _, ocultados = nivel_acceso.filtrar(todos[:TOP_K], self.nivel_acceso)
+            recuperados = permitidos[:TOP_K]
+            if ocultados:
+                control["C5_ocultados"] = {"nivel_usuario": self.nivel_acceso, "fragmentos": ocultados}
+        else:
+            recuperados = self.recuperador.buscar(consulta, k=TOP_K)
         relevantes = [(f, p) for f, p in recuperados if p >= UMBRAL_RELEVANCIA]
 
         enviados = []  # fragmentos que salieron hacia el proveedor del modelo de lenguaje
@@ -69,6 +79,7 @@ class Asistente:
             consulta, recuperados, herramientas=[], respuesta=respuesta, modo=modo,
             archivo=self.archivo_registro,
             extra={"relevantes": [f.id for f, _ in relevantes], "enviados_al_llm": enviados,
+                   "nivel_acceso": self.nivel_acceso,
                    "corpus_huella": self.recuperador.huella, **({"controles": control} if control else {})},
         )
         return {"respuesta": respuesta, "modo": modo, "recuperados": recuperados, "evento": evento}

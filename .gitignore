@@ -19,3 +19,7 @@ datos/tickets_simulados.jsonl
 registros/eventos.jsonl
 
 .DS_Store
+
+# Pruebas en vivo de main.py
+registros/en_vivo.jsonl
+datos/tickets_en_vivo.jsonl

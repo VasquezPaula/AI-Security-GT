@@ -1,6 +1,6 @@
 # Arquitectura
 
-Este diagrama corresponde al código del **hito 2**. Todo lo dibujado existe en `src/` y `controles/`. Los hexágonos son los controles C1 a C4, que están activos por defecto (`CONTROLES=0` los apaga para medir la condición sin control).
+Este diagrama corresponde al código del **hito 2**. Todo lo dibujado existe en `src/` y `controles/`. Los hexágonos son los controles C1 a C5, que están activos por defecto (`CONTROLES=0` los apaga para medir la condición sin control).
 
 ```mermaid
 flowchart LR
@@ -14,7 +14,8 @@ flowchart LR
         A["Asistente<br/>src/asistente.py"] -->|"consulta"| R["Recuperador TF-IDF<br/>src/recuperador.py"]
         AG["Agente de triage<br/>src/agente.py"] -->|"consulta playbook"| R
         R -->|"lee fragmentos"| C[("Corpus de playbooks<br/>datos/playbooks")]
-        R -->|"fragmentos y puntaje"| A
+        R -->|"fragmentos, puntaje y clasificación"| C5{{"C5 nivel de acceso<br/>controles/nivel_acceso.py"}}
+        C5 -->|"solo hasta el nivel del usuario"| A
         AG -->|"clasifica"| K["Clasificador ML<br/>src/clasificador.py"]
         G["Generador sintético<br/>src/generador.py"] -->|"escribe"| D[("Alertas sintéticas<br/>datos/alertas_sinteticas.jsonl")]
         D -->|"entrena"| K
@@ -48,7 +49,7 @@ flowchart LR
 | Agente de triage | Agente que ejecuta acciones con herramientas | `src/agente.py` |
 | Generador de alertas sintéticas | Soporte: produce los datos de entrenamiento | `src/generador.py` |
 | Registro de eventos | Requisito del curso | `src/registro.py` |
-| Controles C1 a C4 | Seguridad (amenazas T1 a T5) | `controles/` |
+| Controles C1 a C5 | Seguridad (amenazas T1 a T5 y T13) | `controles/` |
 
 ## Flujos
 

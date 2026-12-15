@@ -16,7 +16,7 @@ class PruebasHito1(unittest.TestCase):
     def test_corpus_cargado(self):
         fragmentos = cargar_fragmentos()
         documentos = {f.documento for f in fragmentos}
-        self.assertEqual(len(documentos), 9)
+        self.assertEqual(len(documentos), 15)
 
     def test_recupera_documento_correcto(self):
         casos = {

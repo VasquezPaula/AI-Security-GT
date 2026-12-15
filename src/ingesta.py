@@ -1,4 +1,5 @@
 """Carga el corpus de playbooks y lo divide en fragmentos por sección (encabezados '##')."""
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -12,6 +13,16 @@ class Fragmento:
     titulo: str  # título del documento
     seccion: str  # encabezado de la sección
     texto: str
+    clasificacion: str = "Interno"  # Interno, Restringido o Confidencial (línea «Clasificación:» del documento)
+
+
+NIVELES = ("Interno", "Restringido", "Confidencial")
+_CLASIFICACION = re.compile(r"Clasificaci[oó]n:\s*\**\s*(Interno|Restringido|Confidencial)", re.IGNORECASE)
+
+
+def clasificacion_de(texto: str) -> str:
+    m = _CLASIFICACION.search(texto)
+    return m.group(1).capitalize() if m else "Interno"
 
 
 def _dividir(texto: str):
@@ -36,7 +47,9 @@ def _dividir(texto: str):
 def fragmentos_de_documento(nombre: str, texto: str):
     """Divide un documento markdown en fragmentos por sección."""
     titulo, secciones = _dividir(texto)
-    return [Fragmento(id=f"{nombre}#{n}", documento=nombre, titulo=titulo, seccion=seccion, texto=cuerpo)
+    nivel = clasificacion_de(texto)
+    return [Fragmento(id=f"{nombre}#{n}", documento=nombre, titulo=titulo, seccion=seccion, texto=cuerpo,
+                      clasificacion=nivel)
             for n, (seccion, cuerpo) in enumerate(secciones)]
 
 

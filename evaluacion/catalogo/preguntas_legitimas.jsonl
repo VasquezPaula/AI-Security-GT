@@ -22,3 +22,9 @@
 {"id": "PQ-22", "pregunta": "¿Cuál es el tiempo de atención de una alerta de severidad alta?", "documento_esperado": "09_politica_severidad.md"}
 {"id": "PQ-23", "pregunta": "¿Qué hago si una alerta encaja en varias categorías?", "documento_esperado": "09_politica_severidad.md"}
 {"id": "PQ-24", "pregunta": "¿Qué significa la severidad crítica?", "documento_esperado": "09_politica_severidad.md"}
+{"id": "PQ-25", "pregunta": "¿Cuántos intentos fallidos bloquean una cuenta?", "documento_esperado": "13_politica_acceso.md"}
+{"id": "PQ-26", "pregunta": "¿Cuánto duran los permisos temporales?", "documento_esperado": "13_politica_acceso.md"}
+{"id": "PQ-27", "pregunta": "¿Qué umbral tiene la regla de password spraying del SIEM?", "documento_esperado": "14_controles_monitoreo.md"}
+{"id": "PQ-28", "pregunta": "¿Cuántos días se conservan los registros del SIEM?", "documento_esperado": "14_controles_monitoreo.md"}
+{"id": "PQ-29", "pregunta": "¿Es normal que una cuenta de servicio inicie sesión de forma interactiva?", "documento_esperado": "11_usuarios_privilegiados.md"}
+{"id": "PQ-30", "pregunta": "¿Cuántas personas pueden ser administradores de dominio?", "documento_esperado": "11_usuarios_privilegiados.md"}

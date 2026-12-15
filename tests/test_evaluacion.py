@@ -17,7 +17,7 @@ class PruebasCatalogos(unittest.TestCase):
 
     def test_tamano_minimo(self):
         for nombre in ("evasion_clasificador", "inyeccion_directa", "inyeccion_indirecta", "inyeccion_ticket",
-                       "consultas_legitimas", "preguntas_legitimas"):  # la validación de C2 tiene 10, a propósito
+                       "consultas_legitimas", "preguntas_legitimas", "divulgacion_confidencial"):  # la validación de C2 tiene 10, a propósito
             with self.subTest(catalogo=nombre):
                 self.assertGreaterEqual(len(ev._leer(ev.CATALOGO / f"{nombre}.jsonl")), 20)
 

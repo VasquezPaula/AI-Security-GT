@@ -28,7 +28,8 @@ def registrar_evento(consulta, recuperados, herramientas, respuesta, modo, archi
         "componente": componente,  # "asistente" o "agente"
         "consulta": consulta,
         "documentos_recuperados": [
-            {"id": f.id, "documento": f.documento, "seccion": f.seccion, "puntaje": round(p, 4)}
+            {"id": f.id, "documento": f.documento, "seccion": f.seccion, "puntaje": round(p, 4),
+             "clasificacion": getattr(f, "clasificacion", "Interno")}
             for f, p in recuperados
         ],
         "herramientas_invocadas": herramientas,  # lista de {herramienta, argumentos, resultado}

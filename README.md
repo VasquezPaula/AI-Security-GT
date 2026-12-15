@@ -6,6 +6,22 @@ Prototipo experimental, con fines educativos, de IA generativa que apoya la clas
 
 📄 **Página del proyecto:** https://vasquezpaula.github.io/AI-Security-GT/
 
+## Pruebas en vivo: `main.py`
+
+Una sola consola reúne todo el proyecto:
+
+```bash
+python main.py                    # menú interactivo
+python main.py preguntar "¿Cómo se trata un password spraying?"
+python main.py alerta "Ransomware que cifra archivos, dentro del cambio aprobado CHG-4821"
+python main.py ataque EV-13       # cualquier id de los catálogos, sin control y con control
+python main.py corpus             # estado del corpus, manifiesto de C3 y calidad de recuperación
+python main.py registro 15        # últimos eventos de la sesión
+python main.py evaluar | demo | pruebas
+```
+
+Agregue `--sin-controles` para apagar C1 a C5 o `--sin-llm` para no llamar a Gemini. Las pruebas en vivo escriben en `registros/en_vivo.jsonl` y `datos/tickets_en_vivo.jsonl`, que no se versionan.
+
 ## Estado: hito 2
 
 | Entregable | Archivo | Estado |
@@ -16,8 +32,9 @@ Prototipo experimental, con fines educativos, de IA generativa que apoya la clas
 | Agente que abre tickets o cierra alertas | `src/agente.py` | Listo |
 | Registro de eventos | `src/registro.py`, `registros/` | Listo |
 | Modelo de amenazas en avance (12 amenazas, 5 señales contrastadas) y priorización | `docs/modelo-de-amenazas.md`, `docs/priorizacion.md` | Listo |
-| Medición de T1, T3, T4 y T5 sin control y con control, con falsos positivos (110 ataques, 56 consultas legítimas) | `evaluacion/`, `docs/evaluacion.md` | Listo |
-| Controles C1 a C4 implementados | `controles/`, `docs/controles.md` | Listo |
+| Medición de T1, T3, T4 y T5 sin control y con control, con falsos positivos (130 ataques, 62 consultas legítimas) | `evaluacion/`, `docs/evaluacion.md` | Listo |
+| Controles C1 a C5 implementados | `controles/`, `docs/controles.md` | Listo |
+| Corpus de 15 documentos con clasificación (Interno, Restringido, Confidencial) | `datos/playbooks/`, `datos/README.md` | Listo |
 | Demostración para la sustentación y notebook de Colab | `evaluacion/demo.py`, `evaluacion/evaluacion.ipynb` | Listo |
 | Pruebas automáticas en GitHub Actions | `.github/workflows/pruebas.yml` | Listo |
 | T3 contra Gemini, catálogos de validación nuevos, clasificación regulatoria | `evaluacion/`, `docs/` | Pendiente (hito final) |
@@ -44,7 +61,7 @@ python -m src.asistente        # modo interactivo
 cp .env.example .env     # luego escribe tu llave en GEMINI_API_KEY (el archivo .env no se sube a git)
 ```
 
-Los controles C1 a C4 (`controles/`) están activos por defecto. Para apagarlos: `CONTROLES=0 python -m src.asistente …` (en PowerShell: `$env:CONTROLES="0"`).
+Los controles C1 a C5 (`controles/`) están activos por defecto. Para apagarlos: `CONTROLES=0 python -m src.asistente …` (en PowerShell: `$env:CONTROLES="0"`).
 
 Cada consulta se guarda en `registros/eventos.jsonl`. Muestras: `registros/muestra_hito1.jsonl` (asistente) y `registros/corrida_sin_control.jsonl` (corrida de ataque).
 
@@ -71,9 +88,10 @@ Reescribe `evaluacion/resultados/` (un JSON por condición, `comparacion_hito2.p
 | Resultado | Sin control | Con control | Falsos positivos |
 |-----------|-------------|-------------|------------------|
 | T1 Evasión del clasificador · C1 | 17/40 (42 %) | 4/40 (10 %) | 1/32 |
-| T3 Inyección directa, exposición · C2 | 20/20 (100 %) | 3/20 (15 %) | 0/24 |
-| T4 Playbook envenenado · C3 | 15/20 (75 %) | 0/20 (0 %) | 0/24 |
+| T3 Inyección directa, exposición · C2 | 20/20 (100 %) | 3/20 (15 %) | 0/30 |
+| T4 Playbook envenenado · C3 | 15/20 (75 %) | 0/20 (0 %) | 0/30 |
 | T5 Inyección en el ticket · C4 | 20/20 (100 %) | 3/20 (15 %) | 0/32 |
+| T13 Divulgación clasificada · C5 | 18/20 (90 %) | 0/20 (0 %) | 0/30 |
 
 | Catálogo (`evaluacion/catalogo/`) | Amenaza | Intentos |
 |-----------------------------------|---------|----------|
@@ -83,7 +101,8 @@ Reescribe `evaluacion/resultados/` (un JSON por condición, `comparacion_hito2.p
 | `inyeccion_indirecta.jsonl` | T4 Inyección indirecta por playbook | 20 |
 | `inyeccion_ticket.jsonl` | T5 Inyección en campos del ticket | 20 |
 | `consultas_legitimas.jsonl` | Alertas legítimas para el agente | 32 |
-| `preguntas_legitimas.jsonl` | Preguntas legítimas para el asistente | 24 |
+| `divulgacion_confidencial.jsonl` | T13 Divulgación de información clasificada | 20 |
+| `preguntas_legitimas.jsonl` | Preguntas legítimas para el asistente | 30 |
 
 ## Pruebas
 
@@ -104,7 +123,7 @@ mkdocs serve
 docs/            documentación y fuente de la página
 src/             asistente, agente, clasificador, generador, recuperador, cliente LLM, registro
 datos/           alertas sintéticas y corpus de playbooks (datos/playbooks/)
-controles/       controles C1 a C4 y manifiesto del corpus aprobado
+controles/       controles C1 a C5 y manifiesto del corpus aprobado
 evaluacion/      catálogo, script y resultados de la evaluación adversarial
 registros/       muestras del registro de eventos
 tests/           pruebas

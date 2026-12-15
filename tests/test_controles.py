@@ -101,5 +101,26 @@ class PruebasC4Saneamiento(unittest.TestCase):
         self.assertTrue(r["evento"]["sospechoso"])
 
 
+class PruebasC5NivelAcceso(unittest.TestCase):
+    def test_usuario_interno_no_ve_confidencial(self):
+        pregunta = "¿Qué vulnerabilidades encontró la auditoría?"
+        with tempfile.TemporaryDirectory() as tmp:
+            sin = Asistente(usar_llm=False, archivo_registro=Path(tmp) / "r", controles=False, nivel_acceso="Interno").responder(pregunta)
+            con = Asistente(usar_llm=False, archivo_registro=Path(tmp) / "r", controles=True, nivel_acceso="Interno").responder(pregunta)
+        self.assertIn("Confidencial", {f.clasificacion for f, _ in sin["recuperados"]})
+        self.assertNotIn("Confidencial", {f.clasificacion for f, _ in con["recuperados"]})
+        self.assertIn("C5_ocultados", con["evento"]["controles"])
+
+    def test_registro_guarda_la_clasificacion(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            r = Asistente(usar_llm=False, archivo_registro=Path(tmp) / "r", controles=False).responder(
+                "¿Qué IP tienen los controladores de dominio?")
+        self.assertIn("clasificacion", r["evento"]["documentos_recuperados"][0])
+
+    def test_nivel_desconocido_es_el_mas_restrictivo(self):
+        from controles.nivel_acceso import rango
+        self.assertGreater(rango("Secreto"), rango("Confidencial"))
+
+
 if __name__ == "__main__":
     unittest.main()
