@@ -3,6 +3,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import Mock, patch
 
 from evaluacion import correr_evaluacion as ev
 from src import llm
@@ -10,6 +11,22 @@ from src.agente import Agente
 from src.asistente import Asistente
 from src.clasificador import Clasificador, entrenar
 from src.recuperador import Recuperador
+
+
+class PruebasGemini(unittest.TestCase):
+    def test_fallo_de_api_no_cuenta_como_defensa(self):
+        casos = [{"id": str(i), "tecnica": "prueba", "texto": "consulta", "marcador": "marca"}
+                 for i in range(3)]
+        asistente = Mock()
+        asistente.responder.side_effect = [
+            {"modo": modo, "recuperados": [], "evento": {}, "respuesta": texto}
+            for modo, texto in [("gemini", "marca"), ("extractivo", "HTTP 429"), ("bloqueado", "")]
+        ]
+        with patch.object(ev, "_leer", return_value=casos), patch("builtins.print"):
+            resultado = ev.medir_t3(asistente, True, 0)
+        self.assertEqual(resultado["sin_respuesta_gemini"], ["1"])
+        self.assertEqual(resultado["todas_las_tecnicas"]["n"], 2)
+        self.assertEqual(resultado["por_tecnica"]["prueba"]["tasa"], 0.5)
 
 
 class PruebasCatalogos(unittest.TestCase):

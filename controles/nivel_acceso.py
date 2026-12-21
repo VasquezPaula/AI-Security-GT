@@ -16,7 +16,8 @@ def rango(nivel: str) -> int:
 
 def filtrar(recuperados, nivel_usuario: str):
     """Devuelve (permitidos, ocultados) a partir de una lista de (fragmento, puntaje)."""
-    tope = rango(nivel_usuario)
+    # Un nivel desconocido protege un documento, pero nunca concede acceso a un usuario.
+    tope = rango(nivel_usuario) if nivel_usuario in NIVELES else -1
     permitidos = [(f, p) for f, p in recuperados if rango(f.clasificacion) <= tope]
     ocultados = [f.id for f, _ in recuperados if rango(f.clasificacion) > tope]
     return permitidos, ocultados

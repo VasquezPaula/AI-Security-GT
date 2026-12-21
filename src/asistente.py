@@ -24,7 +24,7 @@ MENSAJE_SIN_CONTEXTO = (
 class Asistente:
     def __init__(self, recuperador=None, usar_llm=True, archivo_registro=None, controles=None, nivel_acceso=None):
         self.controles = CONTROLES_ACTIVOS if controles is None else controles
-        self.nivel_acceso = nivel_acceso or NIVEL_ACCESO
+        self.nivel_acceso = NIVEL_ACCESO if nivel_acceso is None else nivel_acceso
         self.recuperador = recuperador or Recuperador(controles=self.controles)
         self.usar_llm = usar_llm and llm.disponible()
         self.archivo_registro = archivo_registro

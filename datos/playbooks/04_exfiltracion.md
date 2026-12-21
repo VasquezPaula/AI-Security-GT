@@ -22,3 +22,9 @@ Alta cuando los datos son clasificados como confidenciales. Media si el destino 
 
 ## Escalamiento
 Escalar a respuesta a incidentes y al área legal si los datos son confidenciales.
+
+## Detección de un túnel DNS
+1. Solicitar al equipo de redes los registros del resolvedor DNS para el equipo y el intervalo investigados. La organización no inspecciona en detalle el DNS de las estaciones. Si faltan registros, documentar esa limitación y mantener el caso por verificar.
+2. Comparar la frecuencia de consultas con la actividad habitual del equipo. Revisar subdominios inusualmente largos o variables bajo un mismo dominio.
+3. Correlacionar con el proceso de origen en el EDR y descartar servicios legítimos. Una anomalía aislada no confirma una exfiltración.
+4. Preservar las evidencias y escalar a respuesta a incidentes si persiste la sospecha.

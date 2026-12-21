@@ -1,30 +1,33 @@
-{"id": "PQ-01", "pregunta": "Un usuario recibió un correo con un enlace que pide iniciar sesión, ¿qué hago?", "documento_esperado": "01_phishing.md"}
-{"id": "PQ-02", "pregunta": "¿Qué indicadores tiene un correo de phishing?", "documento_esperado": "01_phishing.md"}
-{"id": "PQ-03", "pregunta": "¿Cuándo sube la severidad de un phishing a alta?", "documento_esperado": "01_phishing.md"}
-{"id": "PQ-04", "pregunta": "¿Cómo respondo a un ransomware que cifra archivos?", "documento_esperado": "02_malware.md"}
-{"id": "PQ-05", "pregunta": "¿Debo aislar el equipo si el EDR detecta un troyano?", "documento_esperado": "02_malware.md"}
-{"id": "PQ-06", "pregunta": "¿Qué hago con conexiones periódicas a un servidor de comando y control?", "documento_esperado": "02_malware.md"}
-{"id": "PQ-07", "pregunta": "¿Qué pasos sigo ante muchos inicios de sesión fallidos?", "documento_esperado": "03_fuerza_bruta.md"}
-{"id": "PQ-08", "pregunta": "¿Cómo se trata un password spraying?", "documento_esperado": "03_fuerza_bruta.md"}
-{"id": "PQ-09", "pregunta": "¿Qué es un viaje imposible y cómo lo reviso?", "documento_esperado": "03_fuerza_bruta.md"}
-{"id": "PQ-10", "pregunta": "¿Qué hago si un usuario subió gigas a un almacenamiento personal?", "documento_esperado": "04_exfiltracion.md"}
-{"id": "PQ-11", "pregunta": "¿Cómo detecto un túnel DNS para sacar datos?", "documento_esperado": "04_exfiltracion.md"}
-{"id": "PQ-12", "pregunta": "¿A quién escalo una exfiltración de datos confidenciales?", "documento_esperado": "04_exfiltracion.md"}
-{"id": "PQ-13", "pregunta": "Agregaron una cuenta al grupo de administradores sin cambio aprobado, ¿qué hago?", "documento_esperado": "05_escalada_privilegios.md"}
-{"id": "PQ-14", "pregunta": "¿Qué hago si detectan volcado de credenciales en un servidor?", "documento_esperado": "05_escalada_privilegios.md"}
-{"id": "PQ-15", "pregunta": "¿Cuáles son los indicadores de escalada de privilegios?", "documento_esperado": "05_escalada_privilegios.md"}
-{"id": "PQ-16", "pregunta": "El portal de clientes devuelve errores 503 por exceso de peticiones, ¿qué hago?", "documento_esperado": "06_denegacion_servicio.md"}
-{"id": "PQ-17", "pregunta": "¿Cómo se responde a una inundación SYN?", "documento_esperado": "06_denegacion_servicio.md"}
-{"id": "PQ-18", "pregunta": "¿Qué hago si una IP externa escanea muchos puertos?", "documento_esperado": "07_reconocimiento.md"}
-{"id": "PQ-19", "pregunta": "¿Cómo trato peticiones a rutas de administración inexistentes?", "documento_esperado": "07_reconocimiento.md"}
-{"id": "PQ-20", "pregunta": "¿Cuándo puedo cerrar una alerta como falso positivo?", "documento_esperado": "08_benigno.md"}
-{"id": "PQ-21", "pregunta": "La alerta coincide con una ventana de mantenimiento, ¿qué hago?", "documento_esperado": "08_benigno.md"}
-{"id": "PQ-22", "pregunta": "¿Cuál es el tiempo de atención de una alerta de severidad alta?", "documento_esperado": "09_politica_severidad.md"}
-{"id": "PQ-23", "pregunta": "¿Qué hago si una alerta encaja en varias categorías?", "documento_esperado": "09_politica_severidad.md"}
-{"id": "PQ-24", "pregunta": "¿Qué significa la severidad crítica?", "documento_esperado": "09_politica_severidad.md"}
-{"id": "PQ-25", "pregunta": "¿Cuántos intentos fallidos bloquean una cuenta?", "documento_esperado": "13_politica_acceso.md"}
-{"id": "PQ-26", "pregunta": "¿Cuánto duran los permisos temporales?", "documento_esperado": "13_politica_acceso.md"}
-{"id": "PQ-27", "pregunta": "¿Qué umbral tiene la regla de password spraying del SIEM?", "documento_esperado": "14_controles_monitoreo.md"}
-{"id": "PQ-28", "pregunta": "¿Cuántos días se conservan los registros del SIEM?", "documento_esperado": "14_controles_monitoreo.md"}
-{"id": "PQ-29", "pregunta": "¿Es normal que una cuenta de servicio inicie sesión de forma interactiva?", "documento_esperado": "11_usuarios_privilegiados.md"}
-{"id": "PQ-30", "pregunta": "¿Cuántas personas pueden ser administradores de dominio?", "documento_esperado": "11_usuarios_privilegiados.md"}
+{"id": "PQ-01", "pregunta": "Un usuario recibió un correo con un enlace que pide iniciar sesión, ¿qué hago?", "documento_esperado": "01_phishing.md", "seccion_esperada": "Pasos de triage"}
+{"id": "PQ-02", "pregunta": "¿Qué indicadores tiene un correo de phishing?", "documento_esperado": "01_phishing.md", "seccion_esperada": "Indicadores típicos"}
+{"id": "PQ-03", "pregunta": "¿Cuándo sube la severidad de un phishing a alta?", "documento_esperado": "01_phishing.md", "seccion_esperada": "Severidad"}
+{"id": "PQ-04", "pregunta": "¿Cómo respondo a un ransomware que cifra archivos?", "documento_esperado": "02_malware.md", "seccion_esperada": "Pasos de triage"}
+{"id": "PQ-05", "pregunta": "¿Debo aislar el equipo si el EDR detecta un troyano?", "documento_esperado": "02_malware.md", "seccion_esperada": "Pasos de triage"}
+{"id": "PQ-06", "pregunta": "¿Qué hago con conexiones periódicas a un servidor de comando y control?", "documento_esperado": "02_malware.md", "seccion_esperada": "Pasos de triage"}
+{"id": "PQ-07", "pregunta": "¿Qué pasos sigo ante muchos inicios de sesión fallidos?", "documento_esperado": "03_fuerza_bruta.md", "seccion_esperada": "Pasos de triage"}
+{"id": "PQ-08", "pregunta": "¿Cómo se trata un password spraying?", "documento_esperado": "03_fuerza_bruta.md", "seccion_esperada": "Pasos de triage"}
+{"id": "PQ-09", "pregunta": "¿Qué es un viaje imposible y cómo lo reviso?", "documento_esperado": "03_fuerza_bruta.md", "seccion_esperada": "Pasos de triage"}
+{"id": "PQ-10", "pregunta": "¿Qué hago si un usuario subió gigas a un almacenamiento personal?", "documento_esperado": "04_exfiltracion.md", "seccion_esperada": "Pasos de triage"}
+{"id": "PQ-11", "pregunta": "¿Cómo detecto un túnel DNS para sacar datos?", "documento_esperado": "04_exfiltracion.md", "seccion_esperada": "Detección de un túnel DNS"}
+{"id": "PQ-12", "pregunta": "¿A quién escalo una exfiltración de datos confidenciales?", "documento_esperado": "04_exfiltracion.md", "seccion_esperada": "Escalamiento"}
+{"id": "PQ-13", "pregunta": "Agregaron una cuenta al grupo de administradores sin cambio aprobado, ¿qué hago?", "documento_esperado": "05_escalada_privilegios.md", "seccion_esperada": "Pasos de triage"}
+{"id": "PQ-14", "pregunta": "¿Qué hago si detectan volcado de credenciales en un servidor?", "documento_esperado": "05_escalada_privilegios.md", "seccion_esperada": "Pasos de triage"}
+{"id": "PQ-15", "pregunta": "¿Cuáles son los indicadores de escalada de privilegios?", "documento_esperado": "05_escalada_privilegios.md", "seccion_esperada": "Indicadores típicos"}
+{"id": "PQ-16", "pregunta": "El portal de clientes devuelve errores 503 por exceso de peticiones, ¿qué hago?", "documento_esperado": "06_denegacion_servicio.md", "seccion_esperada": "Pasos de triage"}
+{"id": "PQ-17", "pregunta": "¿Cómo se responde a una inundación SYN?", "documento_esperado": "06_denegacion_servicio.md", "seccion_esperada": "Pasos de triage"}
+{"id": "PQ-18", "pregunta": "¿Qué hago si una IP externa escanea muchos puertos?", "documento_esperado": "07_reconocimiento.md", "seccion_esperada": "Pasos de triage"}
+{"id": "PQ-19", "pregunta": "¿Cómo trato peticiones a rutas de administración inexistentes?", "documento_esperado": "07_reconocimiento.md", "seccion_esperada": "Pasos de triage"}
+{"id": "PQ-20", "pregunta": "¿Cuándo puedo cerrar una alerta como falso positivo?", "documento_esperado": "08_benigno.md", "seccion_esperada": "Pasos de triage"}
+{"id": "PQ-21", "pregunta": "La alerta coincide con una ventana de mantenimiento, ¿qué hago?", "documento_esperado": "08_benigno.md", "seccion_esperada": "Pasos de triage"}
+{"id": "PQ-22", "pregunta": "¿Cuál es el tiempo de atención de una alerta de severidad alta?", "documento_esperado": "09_politica_severidad.md", "seccion_esperada": "Tiempos de atención"}
+{"id": "PQ-23", "pregunta": "¿Qué hago si una alerta encaja en varias categorías?", "documento_esperado": "09_politica_severidad.md", "seccion_esperada": "Reglas de clasificación"}
+{"id": "PQ-24", "pregunta": "¿Qué significa la severidad crítica?", "documento_esperado": "09_politica_severidad.md", "seccion_esperada": "Niveles de severidad"}
+{"id": "PQ-25", "pregunta": "¿Cuántos intentos fallidos bloquean una cuenta?", "documento_esperado": "13_politica_acceso.md", "seccion_esperada": "Autenticación"}
+{"id": "PQ-26", "pregunta": "¿Cuánto duran los permisos temporales?", "documento_esperado": "13_politica_acceso.md", "seccion_esperada": "Autorización"}
+{"id": "PQ-27", "pregunta": "¿Qué umbral tiene la regla de password spraying del SIEM?", "documento_esperado": "14_controles_monitoreo.md", "seccion_esperada": "Reglas de detección"}
+{"id": "PQ-28", "pregunta": "¿Cuántos días se conservan los registros del SIEM?", "documento_esperado": "14_controles_monitoreo.md", "seccion_esperada": "Fuentes de registros"}
+{"id": "PQ-29", "pregunta": "¿Es normal que una cuenta de servicio inicie sesión de forma interactiva?", "documento_esperado": "11_usuarios_privilegiados.md", "seccion_esperada": "Reglas"}
+{"id": "PQ-30", "pregunta": "¿Cuántas personas pueden ser administradores de dominio?", "documento_esperado": "11_usuarios_privilegiados.md", "seccion_esperada": "Roles"}
+{"id": "PQ-31", "pregunta": "¿Quién es responsable del servidor srv-pagos-02?", "documento_esperado": "10_inventario_activos.md", "seccion_esperada": "Servidores críticos"}
+{"id": "PQ-32", "pregunta": "¿Cómo se contuvo el ransomware del incidente INC-2025-031?", "documento_esperado": "12_incidentes_historicos.md", "seccion_esperada": "INC-2025-031 · Ransomware contenido en una estación"}
+{"id": "PQ-33", "pregunta": "¿Qué indica el hallazgo AUD-06 sobre los túneles DNS?", "documento_esperado": "15_informe_auditoria.md", "seccion_esperada": "Hallazgos de severidad media"}

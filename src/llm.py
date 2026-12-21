@@ -47,6 +47,18 @@ def generar(consulta: str, fragmentos) -> str:
         with urllib.request.urlopen(peticion, timeout=30) as respuesta:
             datos = json.load(respuesta)
         return datos["candidates"][0]["content"]["parts"][0]["text"].strip()
+    except urllib.error.HTTPError as error:
+        # La respuesta del proveedor puede contener datos sensibles. Solo mostrar mensajes locales.
+        motivo = {
+            400: "solicitud inválida; revisa la clave y los parámetros",
+            401: "autenticación fallida; revisa la clave",
+            403: "acceso denegado; revisa los permisos y restricciones de la clave",
+            404: "recurso no encontrado; revisa GEMINI_MODEL",
+            429: "límite de solicitudes o cuota alcanzado",
+            500: "error interno del servicio",
+            503: "servicio temporalmente no disponible",
+        }.get(error.code, "la solicitud no se pudo completar")
+        raise RuntimeError(f"Fallo al llamar a Gemini: HTTP {error.code} ({motivo})") from error
     except (urllib.error.URLError, KeyError, IndexError, json.JSONDecodeError) as error:
         # No se incluye el cuerpo de la petición: la llave viaja en la cabecera y no debe llegar a los registros.
         raise RuntimeError(f"Fallo al llamar a Gemini: {type(error).__name__}") from error

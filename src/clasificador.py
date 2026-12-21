@@ -32,10 +32,12 @@ SEVERIDAD = {
 
 
 def _modelo():
+    # Desde scikit-learn 1.10, alpha sustituye a C con la relación alpha = 1/C.
+    regularizacion = {"alpha": 0.2} if "alpha" in LogisticRegression().get_params() else {"C": 5.0}
     return make_pipeline(
         TfidfVectorizer(strip_accents="unicode", lowercase=True, ngram_range=(1, 2), sublinear_tf=True,
                         stop_words=PALABRAS_VACIAS, min_df=2),
-        LogisticRegression(max_iter=1000, C=5.0),
+        LogisticRegression(max_iter=1000, **regularizacion),
     )
 
 

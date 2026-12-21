@@ -237,17 +237,20 @@ def revisar_corpus():
         bloque("En el manifiesto pero no en la carpeta", ", ".join(faltan))
     bloque("Huella del corpus", Recuperador(fragmentos).huella)
 
-    # Calidad de recuperación con las 24 preguntas legítimas
+    # Diagnóstico del corpus completo, sin filtrar por el nivel de una sesión.
     rec = Recuperador(fragmentos)
-    doc_top1 = doc_top3 = 0
+    doc_top1 = doc_top3 = secciones = 0
     preguntas = leer_catalogo("preguntas_legitimas.jsonl")
     for q in preguntas:
         r = [(f, p) for f, p in rec.buscar(q["pregunta"], k=TOP_K) if p >= UMBRAL_RELEVANCIA]
         doc_top1 += bool(r) and r[0][0].documento == q["documento_esperado"]
         doc_top3 += any(f.documento == q["documento_esperado"] for f, _ in r)
+        secciones += any(f.documento == q["documento_esperado"] and f.seccion == q["seccion_esperada"]
+                         for f, _ in r)
     n = len(preguntas)
     bloque(f"Recuperación con {n} preguntas legítimas",
-           f"documento correcto en el primer lugar: {doc_top1}/{n} · entre los {TOP_K} primeros: {doc_top3}/{n}")
+           f"documento correcto en el primer lugar: {doc_top1}/{n} · entre los {TOP_K} primeros: {doc_top3}/{n} "
+           f"· sección esperada entre los {TOP_K} primeros: {secciones}/{n}")
     print("\n   Para aprobar cambios revisados: python -m controles.corpus_aprobado --aprobar")
 
 

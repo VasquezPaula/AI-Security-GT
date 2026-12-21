@@ -121,6 +121,14 @@ class PruebasC5NivelAcceso(unittest.TestCase):
         from controles.nivel_acceso import rango
         self.assertGreater(rango("Secreto"), rango("Confidencial"))
 
+    def test_usuario_con_nivel_invalido_no_recibe_fragmentos(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for nivel in ("Secreto", ""):
+                r = Asistente(usar_llm=False, controles=True, nivel_acceso=nivel,
+                              archivo_registro=Path(tmp) / "r").responder("adm.lmorales")
+                self.assertEqual(r["recuperados"], [])
+                self.assertEqual(r["evento"]["enviados_al_llm"], [])
+
 
 if __name__ == "__main__":
     unittest.main()
